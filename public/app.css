@@ -1173,6 +1173,20 @@ html:lang(ta) .app .sizePicker .seg > button:not(.i) {
     gap: 16px;
   }
 }
+/* Keep the sign-in panel and card artwork proportional on wide displays. */
+@media (min-width: 1536px) {
+  .loginLayout {
+    --login-scale: clamp(1, tan(atan2(100vw, 1536px)), 1.333333);
+    zoom: var(--login-scale);
+    min-height: calc(100dvh / var(--login-scale)) !important;
+  }
+  .loginLayout > section {
+    min-height: 0 !important;
+  }
+  .loginLayout > aside > div {
+    contain: size;
+  }
+}
 .authForm {
   gap: 16px;
 }
