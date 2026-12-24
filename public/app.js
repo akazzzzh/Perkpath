@@ -1,7 +1,7 @@
 import { readProfile, profileWriter, userProfileKey } from "./profile.js";
 import { normalizeQuestion } from "./query.js";
 import { showTour } from "./tour.js";
-import { startAuth, mountLogin, clearPending } from "./auth.js";
+import { startAuth, mountLogin } from "./auth.js";
 import { benefitTerms } from "./benefit-terms.js";
 import { estimate, ruleFor, rules } from "./benefits.js";
 import { configure, localize, t, tamilName, tamilShop } from "./i18n.js";
@@ -86,7 +86,7 @@ const pages = [
   "Nearby NearbyOffer NearbyFilters Offer Perks PerkDetail PerkLounge PerkTerms Compare",
   "Reserved Reserved Reserved Reserved Reserved",
   "Wallet CardDetail CardRemove AddCard AddCardDigits AddCardFound AddCardMissing Saved Alerts Search",
-  "SignIn SignInCode Mismatch SetupLanguage SetupCards SetupPlace SetupTaste SetupDone",
+  "SignIn Reserved Reserved SetupLanguage SetupCards SetupPlace SetupTaste SetupDone",
   "SettingsProfile SettingsLanguage SettingsTaste SettingsPlace SettingsAlerts SettingsLook SettingsAccess SettingsPrivacy SettingsSecurity SettingsAbout DeleteAccount Help ReportIssue",
   "EmptyToday EmptyWallet Reserved EmptySaved EmptyAlerts Loading Offline Failed Missing NoMatches NoLocation",
   "SignIn SetupLanguage SetupCards SetupTaste SetupDone Main Ask AskFood Reserved Reserved AskTamil Nearby NearbyOffer NearbyFilters Offer Perks PerkDetail Compare Reserved Reserved Reserved Reserved Wallet CardDetail AddCard AddCardDigits Saved Alerts Search Menu SettingsLanguage SettingsLook SettingsPrivacy EmptyToday Cleared",
@@ -112,7 +112,6 @@ const supabase = identity.client;
 let user = identity.user,
   account = user?.email || null;
 const profileKey = () => (user ? userProfileKey(user.id) : "pp-v1-local");
-if (user) clearPending();
 function loadProfile() {
   const saved = user ? readProfile(localStorage, user) : JSON.parse(localStorage.getItem(profileKey()) || "null");
   const profile = saved ? {...fresh(!user), ...saved, cfg:{...fresh(!user).cfg,...saved.cfg}} : fresh(!user);
@@ -189,8 +188,7 @@ let filters = {},
   map,
   expiry,
   warning,
-  previous = "Main",
-  disposeLogin;
+  previous = "Main";
 
 let offerDraft;
 let cardList = [
@@ -547,24 +545,27 @@ function render(keep = false) {
     map.remove();
     map = null;
   }
-  disposeLogin?.();
-  disposeLogin = null;
+
   if (old && !keep && !["Search", "ReportIssue"].includes(old))
     previous = old + (id ? "/" + id : "");
   [route, id] = location.hash.slice(1).split("/");
+  if (route === "SignInCode" || route === "Mismatch") {
+    route = "SignIn";
+    history.replaceState(null, "", "#SignIn");
+  }
   if (!setupSteps.includes(old)) setupLocation = s.locationChosen && s.loc === "home" && s.area != null ? "home" : s.loc === "none" ? "none" : null;
   if (route !== "Offer" && route !== "ReportIssue") offerDraft = null;
   if (!route && !user && !localStorage.getItem("pp-guest")) route = "SignIn";
   if (
     user &&
     !previewStart &&
-    ["SignIn", "SignInCode", "Mismatch"].includes(route)
+    route === "SignIn"
   ) {
     route = state.hasCompletedSetup ? "Main" : "SetupLanguage";
     history.replaceState(null, "", "#" + route);
   }
   route = route || { n: "Nearby", a: "Ask" }[s.oo] || "Main";
-  if (route === "SetupLanguage" && ["SignIn", "SignInCode", "Mismatch"].includes(old) && (user?.user_metadata?.perkpath_onboarded || localStorage.getItem("pp-onboarded-" + (user?.id || "guest")))) { route = "Main"; history.replaceState(null,"","#Main"); }
+  if (route === "SetupLanguage" && old === "SignIn" && (user?.user_metadata?.perkpath_onboarded || localStorage.getItem("pp-onboarded-" + (user?.id || "guest")))) { route = "Main"; history.replaceState(null,"","#Main"); }
   id = /^[a-z0-9_-]+$/i.test(id || "") ? id : "";
   if (["MainExam", "MainTrip", "MainAirport"].includes(route)) {
     s.ctx = { MainExam: "exam", MainTrip: "home", MainAirport: "air" }[route];
@@ -593,7 +594,7 @@ function render(keep = false) {
     ask(question);
     return;
   }
-  let page = ["SignInCode", "Mismatch"].includes(route) ? "SignIn" : route;
+  let page = route;
   if (route === "Main" && !state.cards.length) page = "EmptyToday";
   if (route === "Main" && !navigator.onLine && state.cards.length)
     page = "Offline";
@@ -727,9 +728,7 @@ function render(keep = false) {
   )
     settings();
   if (
-    route.startsWith("Sign") ||
-    route.startsWith("Setup") ||
-    route === "Mismatch"
+    route === "SignIn" || route.startsWith("Setup")
   )
     signin();
   showActivity();
@@ -3300,7 +3299,6 @@ function switchProfile(next) {
     fd2: s.fd2,
     ts: s.ts,
   };
-  clearPending();
   stopWatch();
   gps = null;
   pin = null;
@@ -3338,7 +3336,6 @@ async function logout() {
     }
   } else {
     localStorage.removeItem("pp-guest");
-    clearPending();
     stopWatch();
     gps = null;
     chat = [];
@@ -3346,22 +3343,18 @@ async function logout() {
   }
 }
 function signin() {
-  if (["SignIn", "SignInCode", "Mismatch"].includes(route)) {
-    disposeLogin = mountLogin({
+  if (route === "SignIn") {
+    mountLogin({
       config: auth.supabase,
       supabase,
       host: app,
-      verify: route !== "SignIn",
       ta: s.lang === "ta",
       failed: identity.failed,
-      go,
       guest: () => {
-        clearPending();
         localStorage.setItem("pp-guest", "1");
         sync();
         go("SetupLanguage");
       },
-      signedIn: switchProfile,
     });
     if (user && previewStart) {
       const form = $(".authForm");
@@ -3387,8 +3380,7 @@ function signin() {
     while (panel.firstChild !== actions) scroll.append(panel.firstChild);
     panel.prepend(scroll);
   }
-  if (route === "SetupLanguage")
-    anchor('a[href="#SignInCode"]', user ? "SettingsProfile" : "SignIn");
+
   if (user)
     for (const a of $$('a[href="#SignIn"]')) a.href = "#SettingsProfile";
   if (route === "SetupCards") {
@@ -3569,7 +3561,6 @@ function settings() {
           localStorage.removeItem("pp-onboarded-" + (deletedId || "guest"));
           localStorage.removeItem("pp-guest");
           sessionStorage.removeItem(tourRequest);
-          clearPending();
           stopWatch();
           gps = pin = null;
           chat = [];

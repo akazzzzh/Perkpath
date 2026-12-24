@@ -1184,36 +1184,15 @@ html:lang(ta) .app .sizePicker .seg > button:not(.i) {
   padding-block: 12px;
   white-space: normal;
 }
-.authForm .row .g {
-  background: var(--line);
-  height: 1px;
-}
-.authForm .authOptions {
-  justify-content: space-between;
-}
 .authForm [disabled] {
   cursor: wait;
   opacity: 0.62;
-}
-.authForm #resend:disabled {
-  cursor: default;
-  text-decoration: none;
-  color: var(--ink2);
 }
 .authForm .authError {
   color: var(--ac-t);
   background: var(--ac-s);
   padding: 10px 14px;
   border-radius: 10px;
-}
-.app #otp {
-  font-size: calc(26px * var(--text-scale));
-  font-weight: 550;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: 0.4em;
-  padding: 14px 0 14px 0.4em;
-  height: auto;
-  text-align: center;
 }
 .app .side .n.signedProfile {
   height: auto !important;

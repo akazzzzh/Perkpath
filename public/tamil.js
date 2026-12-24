@@ -518,7 +518,6 @@ export const tamil = {
   "Change how long chats stay": "உரையாடல் நீடிக்கும் நேரத்தை மாற்று",
   "Know what your card already gives you": "உங்கள் அட்டையின் சலுகைகளை அறியுங்கள்",
   "Email address": "மின்னஞ்சல் முகவரி",
-  "Email me a code": "குறியீட்டை மின்னஞ்சலில் அனுப்பு",
   or: "அல்லது",
   "Continue with Google": "Google மூலம் தொடரவும்",
   "Look around without an account": "கணக்கு இல்லாமல் பார்வையிடு",
@@ -526,8 +525,6 @@ export const tamil = {
   and: "மற்றும்",
   terms: "பயன்பாட்டு விதிகள்",
   "privacy notice": "தனியுரிமை அறிவிப்பு",
-  "Check your email": "மின்னஞ்சலைப் பார்க்கவும்",
-  "Use a different email": "வேறு மின்னஞ்சலைப் பயன்படுத்து",
   "Skip for now": "இப்போது தவிர்",
   "Which language do you prefer?": "எந்த மொழியை விரும்புகிறீர்கள்?",
   "Type in any of these languages. You can switch at any time.":
