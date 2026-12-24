@@ -1,0 +1,23 @@
+{
+  "name": "perkpath",
+  "version": "1.0.0",
+  "description": "",
+  "main": "server.mjs",
+  "scripts": {
+    "test": "python3 tests/check.py",
+    "start": "node server.mjs",
+    "dev": "node server.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "UNLICENSED",
+  "type": "module",
+  "dependencies": {
+    "@supabase/supabase-js": "^2.121.0",
+    "leaflet": "^1.9.4",
+    "node-llama-cpp": "^3.22.4"
+  },
+  "devDependencies": {
+    "prettier": "^3.10.3"
+  }
+}

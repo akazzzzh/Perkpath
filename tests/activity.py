@@ -1,0 +1,55 @@
+"""Run with the local preview on port 3000."""
+from playwright.sync_api import sync_playwright,expect
+import shutil
+with sync_playwright() as pw:
+    b=pw.chromium.launch(executable_path=shutil.which('chromium'),args=['--no-sandbox'])
+    for width in (1280,390):
+        p=b.new_page(viewport={'width':width,'height':840})
+        p.set_default_timeout(4000)
+        errors=[]
+        p.on('pageerror',lambda e: (errors.append(e),print(e,flush=True)))
+        p.goto('http://localhost:3000/#Activity')
+        loc=p.locator
+        def route(name):
+            p.evaluate('name=>location.hash=name',name)
+        expect(loc('.historyEmpty a')).to_have_attribute('href','#Nearby')
+        route('Offer/2318')
+        p.click('[data-bill="1200"]')
+        expect(loc('#savedAmount')).to_have_text('60 points')
+        expect(loc('#payAmount')).to_have_text('₹1,200')
+        p.click('#markUsed')
+        route('Activity')
+        expect(loc('.metrics strong').first).to_have_text('₹0')
+        expect(loc('.historyAmount')).to_contain_text('60 points')
+        p.click('.historyRow .lk')
+        expect(loc('.guideDrawer')).to_contain_text('5% points on books')
+        expect(loc('.guideDrawer a[href*="maps"]')).to_be_visible()
+        p.keyboard.press('Escape')
+        p.click('#addLog')
+        for key,value in dict(product='Adyar Ananda Bhavan',offer='Late-night dining',card='IDFC FIRST WOW',bill='800',amount='80').items():
+            p.fill('[name='+key+']',value)
+        p.click('.manualLog button')
+        expect(loc('.historyRow')).to_have_count(2)
+        p.reload()
+        expect(loc('.metrics strong').first).to_have_text('₹80')
+        expect(loc('.metrics strong').last).to_have_text('IDFC FIRST WOW')
+        p.fill('.historyTools input','Ananda')
+        expect(loc('.historyRow')).to_have_count(1)
+        p.fill('.historyTools input','')
+        loc('.historyFilters').get_by_text('IDFC FIRST WOW').click()
+        expect(loc('.historyRow')).to_have_count(1)
+        p.click('.historyRow .i')
+        p.keyboard.press('Escape')
+        expect(loc('.historyAmount')).to_contain_text('₹80 saved')
+        p.click('.historyRow .i')
+        p.click('[data-do=confirmAction]')
+        expect(loc('.metrics strong').first).to_have_text('₹0')
+        if width==390:p.set_viewport_size(dict(width=1280,height=840))
+        p.click('[data-act=set_lang_ta]')
+        if width==390:p.set_viewport_size(dict(width=390,height=840))
+        expect(loc('.historyPage')).to_contain_text('மொத்த சேமிப்பு')
+        expect(loc('.historyAmount')).to_contain_text('60 புள்ளிகள்')
+        print(width,loc('.page').inner_text(),flush=True)
+        assert not errors
+        assert p.evaluate('document.body.scrollWidth<=innerWidth+1')
+        p.close()
