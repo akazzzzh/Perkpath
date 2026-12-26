@@ -19,16 +19,6 @@ sc-if:not([hidden]) {
 body {
   margin: 0;
 }
-.boot {
-  min-height: 100vh;
-  display: grid;
-  place-items: center;
-  font:
-    600 calc(26px * var(--text-scale)) "Instrument Sans",
-    sans-serif;
-  color: #8a1538;
-  background: #f7f4f5;
-}
 .side {
   position: sticky;
   top: 0;

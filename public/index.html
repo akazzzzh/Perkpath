@@ -15,9 +15,35 @@
     <link rel="manifest" href="/app.webmanifest" />
     <link rel="icon" href="/icon-192.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="/install-180.png" />
-    <link rel="stylesheet" href="/leaflet.css" />
-    <link rel="stylesheet" href="/reference.css" />
-    <link rel="stylesheet" href="/app.css" />
+    <style>
+      body { margin: 0 }
+      .boot {
+        min-height: 100dvh;
+        display: grid;
+        place-items: center;
+        font: 600 20px system-ui, sans-serif;
+        background: #180e12;
+        color: #fff;
+      }
+    </style>
+    <!-- Paint the lightweight launch screen before downloading the full UI. -->
+    <link rel="stylesheet" href="/leaflet.css" media="print" />
+    <link rel="stylesheet" href="/reference.css" media="print" />
+    <link rel="stylesheet" href="/app.css" media="print" />
+    <script>
+      window.stylesReady = Promise.all(
+        Array.from(document.querySelectorAll('link[media="print"]'), link =>
+          new Promise(resolve => {
+            const ready = () => {
+              link.media = "all";
+              resolve();
+            };
+            if (link.sheet) ready();
+            else link.onload = link.onerror = ready;
+          })
+        )
+      );
+    </script>
     <script src="/supabase.js" defer></script>
     <script src="/leaflet.js" defer></script>
     <script type="module" src="/app.js"></script>

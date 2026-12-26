@@ -80,7 +80,8 @@ const post = async (url, data = {}) => {
 };
 const get = async (u) => (await fetch(u)).json();
 const [views, geo, directory, auth] = await Promise.all(
-  ["views.json", "places.json", "directory.json", "api/session"].map(get),
+  [...["views.json", "places.json", "directory.json", "api/session"].map(get),
+    window.stylesReady],
 );
 const pages = [
   "Main MainExam MainTrip MainAirport Ask AskFood Reserved Reserved AskTamil Redacted AskUnsure Cleared",

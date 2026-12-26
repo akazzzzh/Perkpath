@@ -1,8 +1,14 @@
+// Start the document request while Android wakes the service worker.
+self.addEventListener("activate", event => {
+  if (self.registration.navigationPreload)
+    event.waitUntil(self.registration.navigationPreload.enable());
+});
+
 // Keep sessions and account data network-only. Offer a retry on offline launches.
 self.addEventListener("fetch", (event) => {
   if (event.request.mode !== "navigate") return;
   event.respondWith(
-    fetch(event.request).catch(
+    event.preloadResponse.then(response => response || fetch(event.request)).catch(
       () =>
         new Response(
           `<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1">
