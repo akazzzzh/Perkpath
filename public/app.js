@@ -1,3 +1,4 @@
+import { mountInstall } from "./install.js";
 import { readProfile, profileWriter, userProfileKey } from "./profile.js";
 import { normalizeQuestion } from "./query.js";
 import { showTour } from "./tour.js";
@@ -3468,6 +3469,8 @@ function signin() {
   }
 }
 function settings() {
+  if (route.startsWith("Settings") || route === "Menu")
+    mountInstall(app, route === "Menu", s.lang === "ta", dialog);
   const main = $(".page nav + .col"),
     sections = $$("section", main);
   if (route === "Menu") {

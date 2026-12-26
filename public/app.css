@@ -1187,6 +1187,28 @@ html:lang(ta) .app .sizePicker .seg > button:not(.i) {
     contain: size;
   }
 }
+.loginLayout > section > a:first-child {
+  width: min(100%, 440px);
+  margin-inline: auto;
+}
+.app .installAction {
+  background: transparent;
+  color: var(--ink2);
+  border: 0;
+  text-align: left;
+  font: inherit;
+  width: 100%;
+  cursor: pointer;
+  gap: 10px;
+}
+.app .installAction.n2 {
+  padding-inline: 11px;
+  border-radius: 9px;
+  font-size: calc(14.5px * var(--text-scale));
+  font-weight: 500;
+}
+.app .installAction:hover { background: var(--soft2); }
+.app .installAction svg { flex: none; }
 .authForm {
   gap: 16px;
 }

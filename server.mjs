@@ -47,6 +47,8 @@ const vendor = {
   "/leaflet.css": "leaflet/dist/leaflet.css",
 };
 const types = {
+  png: "image/png",
+  webmanifest: "application/manifest+json",
   js: "text/javascript",
   mjs: "text/javascript",
   css: "text/css",
